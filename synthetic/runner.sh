@@ -11,7 +11,7 @@ dir_name=$num_rules-$rule_emb_dim-$hidden_dim-$seed-$generalize
 
 
 batch_size=50
-epochs=100
+epochs=${EPOCHS:-100}
 lr=0.0001
 perm_inv=False
 num_blocks=4
