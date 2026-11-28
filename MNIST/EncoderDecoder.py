@@ -438,7 +438,7 @@ class MNISTModel(nn.Module):
         #print(encoded_input.size())
         if self.num_rules > 0:
             dec_in, mask = self.rule_network(encoded_input)
-            #dec_in = Identity().apply(dec_in)
+            #dec_in = Identity.apply(dec_in)
             #encoded_input = encoded_input + rule_out.squeeze(1)
             #encoded_input = torch.cat((encoded_input, rule_out.squeeze(1)), dim = 1)
             #encoded_input = self.mlp(encoded_input)

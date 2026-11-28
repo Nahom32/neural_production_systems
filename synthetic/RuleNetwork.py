@@ -291,7 +291,7 @@ class RuleNetwork(nn.Module):
 			if self.training:
 				rule_mask = torch.nn.functional.gumbel_softmax(rule_scores, dim = 1, tau = 0.5, hard = True)
 			else:
-				rule_mask = ArgMax().apply(rule_scores)
+				rule_mask = ArgMax.apply(rule_scores)
 			selected_rule = rule_emb * rule_mask.unsqueeze(-1)
 			selected_rule = torch.sum(selected_rule, dim = 1)
 			self.rule_activation.append(torch.argmax(rule_mask, dim = 1).detach().cpu().numpy())
@@ -302,7 +302,7 @@ class RuleNetwork(nn.Module):
 			if self.training:
 				variable_mask = torch.nn.functional.gumbel_softmax(variable_scores, dim = 1, tau = 0.5, hard = True)
 			else:
-				variable_mask = ArgMax().apply(variable_scores)
+				variable_mask = ArgMax.apply(variable_scores)
 
 			self.variable_activation.append(torch.argmax(variable_mask, dim = 1).detach().cpu().numpy())
 
@@ -322,7 +322,7 @@ class RuleNetwork(nn.Module):
 				if self.training:
 					mask = torch.nn.functional.gumbel_softmax(scores, dim = 1, tau = 0.5, hard = True)
 				else:
-					mask = ArgMax().apply(scores)
+					mask = ArgMax.apply(scores)
 				self.rule_probabilities.append(torch.softmax(scores.clone(), dim = 1).detach().cpu().numpy())
 				self.rule_activation.append(torch.argmax(mask, dim = 1).detach().cpu().numpy())
 				self.variable_activation.append(torch.zeros(torch.argmax(mask, dim = 1).size()).int().detach().cpu().numpy())
@@ -342,7 +342,7 @@ class RuleNetwork(nn.Module):
 				if self.training:
 					mask = torch.nn.functional.gumbel_softmax(scores, dim = 1, tau = 0.5, hard = True)
 				else:
-					mask = ArgMax().apply(scores)
+					mask = ArgMax.apply(scores)
 				self.rule_probabilities.append(torch.softmax(scores.clone(), dim = 1).detach().cpu().numpy())
 				self.rule_activation.append(torch.argmax(mask, dim = 1).detach().cpu().numpy())
 				self.variable_activation.append(torch.zeros(torch.argmax(mask, dim = 1).size()).int().detach().cpu().numpy())
@@ -412,7 +412,7 @@ class RuleNetwork(nn.Module):
 
 			entropy = 1e-4 * torch.sum(probs * torch.log(probs), dim = 1).mean()
 		else:
-			mask = ArgMax().apply(scores.reshape(batch_size, -1)).reshape(batch_size, num_rules, num_variables)
+			mask = ArgMax.apply(scores.reshape(batch_size, -1)).reshape(batch_size, num_rules, num_variables)
 			mask = mask.permute(0, 2, 1)
 			scores = scores.permute(0, 2, 1).float()
 			self.rule_probabilities.append(torch.softmax(scores.reshape(batch_size, -1), dim = 1).reshape(batch_size, num_variables, num_rules).clone().detach())
@@ -692,7 +692,7 @@ class RuleNetwork(nn.Module):
 			if self.design_config['selection'] == 'gumble':
 				mask_rule = torch.nn.functional.gumbel_softmax(scores_1, dim = 1, tau = self.gumble_temperature, hard = True)
 			else:
-				mask_rule = ArgMax().apply(scores_1)
+				mask_rule = ArgMax.apply(scores_1)
 
 
 			selected_rule = rules * mask_rule.unsqueeze(-1)
@@ -707,7 +707,7 @@ class RuleNetwork(nn.Module):
 			if self.design_config['selection'] == 'gumble' and self.training:
 				mask_variable = torch.nn.functional.gumbel_softmax(scores_2, dim = 1, tau = self.gumble_temperature, hard = True)
 			else:
-				mask_variable = ArgMax().apply(scores_2)
+				mask_variable = ArgMax.apply(scores_2)
 
 			rule_activation = torch.argmax(mask_rule, dim = 1).detach()
 			self.rule_activation.append(rule_activation.detach().int().cpu().numpy())
@@ -778,7 +778,7 @@ class RuleNetwork(nn.Module):
 			if self.design_config['selection'] == 'gumble' and self.training:
 				mask = torch.nn.functional.gumbel_softmax(scores.view(rules.size(0), -1), dim = 1, tau = self.gumble_temperature, hard = True).view(-1, num_rules, num_combinations)
 			else:
-				mask = ArgMax().apply(scores.view(rules.size(0), -1)).view(-1, num_rules, num_combinations)
+				mask = ArgMax.apply(scores.view(rules.size(0), -1)).view(-1, num_rules, num_combinations)
 
 			mask = mask.permute(0, 2, 1)
 			mask_rule = torch.sum(mask, dim = 1)
@@ -852,7 +852,7 @@ class RuleNetwork(nn.Module):
 			if self.design_config['selection'] == 'gumble' and self.training:
 				mask = torch.nn.functional.gumbel_softmax(scores.view(rules.size(0), -1), dim = 1, tau = self.gumble_temperature, hard = True).view(-1, num_rules, num_combinations)
 			else:
-				mask = ArgMax().apply(scores.view(rules.size(0), -1)).view(-1, num_rules, num_combinations)
+				mask = ArgMax.apply(scores.view(rules.size(0), -1)).view(-1, num_rules, num_combinations)
 
 			mask = mask.permute(0, 2, 1)
 			mask_rule = torch.sum(mask, dim = 1)

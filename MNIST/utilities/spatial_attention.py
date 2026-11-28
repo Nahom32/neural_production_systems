@@ -97,7 +97,7 @@ class SlotAttention(nn.Module):
             attn = (dots).softmax(dim=1) + self.eps
 
             if self.extra_objective:
-                #dots_max = ArgMax().apply(attn).unsqueeze(-1)
+                #dots_max = ArgMax.apply(attn).unsqueeze(-1)
                 pos = positional_embeddings * attn.unsqueeze(3)
                 num_pixel_per_slot = torch.sum(attn, dim = 2) #+ self.eps
                 pos_sum_per_slot = torch.sum(pos, dim = 2)
@@ -138,7 +138,7 @@ class SlotAttention(nn.Module):
 
             '''
             if False:  #self.extra_objective:
-                dots_max = ArgMax().apply(attn).unsqueeze(-1)
+                dots_max = ArgMax.apply(attn).unsqueeze(-1)
                 pos = positional_embeddings * dots_max #attn.unsqueeze(3)
                 num_pixel_per_slot = torch.sum(dots_max, dim = 2) + self.eps
                 pos_sum_per_slot = torch.sum(pos, dim = 2)
