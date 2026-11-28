@@ -150,7 +150,7 @@ def get_model_output_and_bce(model, data_loader, args):
                         for b in range(rules.shape[0]):
                             #print(rules.shape)
                             #print(b)
-                            rule_grid[b, rules[b].astype(np.int) * 20 : rules[b].astype(np.int) * 20 + 20, :, 0] = 125
+                            rule_grid[b, rules[b].astype(int) * 20 : rules[b].astype(int) * 20 + 20, :, 0] = 125
                             variable_grid[b, variables[b, 0] * 20 : variables[b, 0] * 20 + 20, :,0] = 125
                             variable_grid[b, variables[b, 1] * 20 : variables[b, 1] * 20 + 20, :,0] = 125
 
@@ -374,7 +374,7 @@ def plot_for_multiple_models(models_list, labels_list, data_loader, something, a
 
     for i, output in enumerate(outputs):
         images = times + [o for o in output.view(-1, *output.shape[2:]).permute(0, 3, 1, 2)]   # [m*T, 3, 64, 64]
-        show_n_in_future = np.int(args.show_n_in_future/skip_image)
+        show_n_in_future = int(args.show_n_in_future/skip_image)
         images_grid = torchvision.utils.make_grid(images, nrow=args.show_n_from_past+ show_n_in_future)
         images_grid = torch.cat([images_grid[:, :, :(imsize+2)*args.show_n_from_past], torch.zeros(images_grid.shape[0], images_grid.shape[1], 10), images_grid[:, :, (imsize+2)*args.show_n_from_past:]], dim=-1)
         concat_name = "plots/" + name_cat
