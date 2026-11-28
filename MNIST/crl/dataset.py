@@ -45,7 +45,7 @@ def batchify(batch):
 def get_dataloaders(num_transforms = 4, transform_length = 3, batch_size = 50, color = True, shuffle = True, num_workers = None):
     if num_workers is None:
         num_workers = default_num_workers()
-    mnist_orig = load_mnist_datasets('../data', normalize=False)
+    mnist_orig = load_mnist_datasets(normalize=False)
     train_data = mnist_orig['train']
     val_data = mnist_orig['val']
     test_data = mnist_orig['test']
