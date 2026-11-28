@@ -1,4 +1,3 @@
-from __future__ import print_function
 from abc import ABC, abstractmethod
 import argparse
 import torch
