@@ -1,8 +1,12 @@
 #!/usr/bin/env bash
 # Copy verification results from a remote machine (e.g. a RunPod pod) over SSH.
 #
-#   scripts/fetch_results.sh root@<pod-ip> <ssh-port>
-#   KEY=~/.ssh/id_ed25519 DEST=runs/pod scripts/fetch_results.sh root@203.0.113.7 22116
+#   cp .pod.env.example .pod.env    # once, then fill in the pod's address
+#   scripts/fetch_results.sh
+#
+# Settings come from .pod.env at the repo root (or the file named by POD_ENV):
+# POD_HOST, POD_PORT, POD_KEY, REMOTE_DIR, DEST, WITH_MODELS. Arguments override
+# it: scripts/fetch_results.sh root@<pod-ip> <ssh-port>
 #
 # Use the pod's "SSH over exposed TCP" address (root@<ip> -p <port>). The proxied
 # <id>@ssh.runpod.io address only opens interactive shells and can't stream files.
@@ -11,19 +15,29 @@
 # Safe to run while verify.sh is still going; it then shows progress instead.
 set -eu
 
-if [ $# -lt 1 ]; then
-    sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+POD_ENV=${POD_ENV:-$ROOT/.pod.env}
+if [ -f "$POD_ENV" ]; then
+    # shellcheck disable=SC1090
+    . "$POD_ENV"
+fi
+
+HOST=${1:-${POD_HOST:-}}
+PORT=${2:-${POD_PORT:-22}}
+if [ -z "$HOST" ]; then
+    echo "No pod address: set POD_HOST in $POD_ENV (see .pod.env.example) or pass it." >&2
+    echo >&2
+    sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//' >&2
     exit 2
 fi
-HOST=$1
-PORT=${2:-22}
 REMOTE_DIR=${REMOTE_DIR:-/workspace/neural_production_systems}
-ROOT=$(cd "$(dirname "$0")/.." && pwd)
 DEST=${DEST:-$ROOT/runs/pod-$(date +%Y%m%d-%H%M%S)}
 SSH=${SSH:-ssh}
+KEY=${POD_KEY:-}
+case "$KEY" in "~/"*) KEY=$HOME/${KEY#\~/} ;; esac   # ~ isn't expanded inside quotes
 
 ssh_opts=(-p "$PORT" -o ServerAliveInterval=30)
-[ -n "${KEY:-}" ] && ssh_opts+=(-i "$KEY")
+[ -n "$KEY" ] && ssh_opts+=(-i "$KEY")
 
 excludes="--exclude=*.pt --exclude=model"
 [ "${WITH_MODELS:-0}" = 1 ] && excludes=""
