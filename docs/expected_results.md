@@ -62,3 +62,29 @@ Reference output:
 | 50 | 0.0018 |
 
 **Pass:** MSE values close to these, increasing with sequence length.
+
+## MNIST transformation task
+
+Run from `MNIST/`:
+
+```
+sh run.sh <seed>
+```
+
+The README doesn't say which seed the reference output came from.
+
+### Rule separation
+
+Within a few epochs, each of the 4 rules should be used for exactly one transformation.
+Reference output (transformation → rule id counts):
+
+```
+rotate_left : {0: 0, 1: 0, 2: 0, 3: 4981}
+translate_up : {0: 0, 1: 4950, 2: 0, 3: 0}
+rotate_right : {0: 0, 1: 0, 2: 5030, 3: 0}
+translate_down : {0: 5039, 1: 0, 2: 0, 3: 0}
+```
+
+**Pass:** a one-to-one mapping between the 4 transformations and the 4 rules, with all other
+counts zero. Specific rule ids depend on the seed. The README gives no loss target for this
+task.
