@@ -49,7 +49,7 @@ class ArithmeticData(Dataset):
 		dig = np.stack(dig, axis = 1)
 		op = np.stack(op, axis = 1)
 		tar = np.stack(self.targets[i], axis = 1)
-		inp = np.concatenate((dig, op, tar), axis = 0).astype(np.float)
+		inp = np.concatenate((dig, op, tar), axis = 0).astype(np.float64)
 		return inp
 
 class ArithmeticDataSpec(Dataset):
