@@ -12,10 +12,6 @@ matplotlib>=3.8
 h5py>=3.10
 python-box>=7
 slot-attention>=1.0
-# Used for rotate/translate/zoom transforms; pinned to the commit the code was written against.
-torchsample @ git+https://github.com/ncullen93/torchsample.git@ea4d1b3975f68be0521941e733887ed667a1b46e
-pandas              # imported by torchsample but not declared by it
-nibabel             # imported by torchsample but not declared by it
 
 # Visualization scripts (cool_stuff.py, vis_mnist.py, cam_ready.py)
 seaborn>=0.13
