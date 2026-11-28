@@ -855,7 +855,7 @@ if __name__ == '__main__':
 	model = RuleNetwork(6, 4).cuda()
 
 
-	hiddens = torch.autograd.Variable(torch.randn(3, 4, 6), requires_grad = True).cuda()
+	hiddens = torch.randn(3, 4, 6, requires_grad = True).cuda()
 	new_hiddens = model(hiddens)
 
 

@@ -33,7 +33,6 @@ import torch.nn.functional as F
 import torch.optim as optim
 import torchvision
 from torchvision import datasets, transforms
-from torch.autograd import Variable
 import matplotlib.pyplot as plt
 import numpy as np
 from image_transforms import *

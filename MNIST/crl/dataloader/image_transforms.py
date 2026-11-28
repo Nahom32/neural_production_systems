@@ -4,7 +4,6 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 from torchvision import transforms
-from torch.autograd import Variable
 
 """ All transforms are going to operate on (channels, H, W)
     We will manually make them batch compatible.
@@ -24,7 +23,7 @@ def batch_compatible(transform):
 
             transformed = list(map(transform, data))
 
-            if isinstance(transformed[0], Variable) or isinstance(transformed[0], torch.Tensor) or isinstance(transformed[0], torch.cuda.FloatTensor):
+            if isinstance(transformed[0], torch.Tensor) or isinstance(transformed[0], torch.cuda.FloatTensor):
                 return torch.stack(transformed)
             elif isinstance(transformed[0], np.ndarray):
                 return transformed
