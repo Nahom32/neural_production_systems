@@ -34,6 +34,8 @@ h5py==3.16.0
     # via -r requirements.txt
 importlib-resources==7.1.0
     # via nibabel
+iniconfig==2.3.1
+    # via pytest
 jinja2==3.1.6
     # via torch
 kiwisolver==1.5.1
@@ -109,6 +111,7 @@ packaging==26.4
     # via
     #   matplotlib
     #   nibabel
+    #   pytest
 pandas==3.1.1
     # via
     #   -r requirements.txt
@@ -117,8 +120,14 @@ pillow==13.0.0
     # via
     #   matplotlib
     #   torchvision
+pluggy==1.7.0
+    # via pytest
+pygments==2.21.0
+    # via pytest
 pyparsing==3.3.3
     # via matplotlib
+pytest==9.2.0
+    # via -r requirements.txt
 python-box==8.0.1
     # via -r requirements.txt
 python-dateutil==4.0.0

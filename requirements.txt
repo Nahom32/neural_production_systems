@@ -20,3 +20,6 @@ nibabel             # imported by torchsample but not declared by it
 # Visualization scripts (cool_stuff.py, vis_mnist.py, cam_ready.py)
 seaborn>=0.13
 opencv-python-headless>=4.9   # headless build: no GUI system libraries needed on servers
+
+# Tests
+pytest>=8
