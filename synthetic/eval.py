@@ -4,6 +4,7 @@ import numpy as np
 from data import ArithmeticData
 from torch.utils.data import DataLoader
 from model import ArithmeticModel
+from device import DEVICE_CHOICES, get_device
 import torch.nn as nn
 from tqdm import tqdm
 from utilities.rule_stats import get_stats
@@ -46,7 +47,9 @@ parser.add_argument('--bptt', type=int, default=100,
 parser.add_argument('--dropout', type=float, default=0.5,
                     help='dropout applied to layers (0 = no dropout)')
 parser.add_argument('--cuda', action='store_true',
-                    help='use CUDA')
+                    help='no effect; kept so older commands still work (use --device)')
+parser.add_argument('--device', type=str, default='auto', choices=DEVICE_CHOICES,
+                    help='device to run on; auto picks cuda, then mps, then cpu')
 parser.add_argument('--noise', action='store_true', default=False,
                     help='use CUDA')
 parser.add_argument('--tied', default=False, action='store_true',
@@ -125,8 +128,7 @@ def set_seed(seed):
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
-    if args.cuda:
-        torch.cuda.manual_seed_all(seed)
+    torch.cuda.manual_seed_all(seed)
     os.environ['PYTHONHASHSEED'] = str(seed)
     torch.backends.cudnn.deterministic = True
 
@@ -392,10 +394,10 @@ for d in dirs:
 		val_dataloader = DataLoader(val_dataset, batch_size = args.batch_size,
 				shuffle = True, num_workers = 4)
 
-		device = torch.device('cuda') if torch.cuda.is_available() else torch.device('cpu')
+		device = get_device(args.device)
 
 		model = ArithmeticModel(args, 10).to(device)
-		model.load_state_dict(torch.load(d + '/model_best.pt'))
+		model.load_state_dict(torch.load(d + '/model_best.pt', map_location=device))
 
 		if args.use_biases and args.num_rules > 0:
 			model.rule_network.use_biases = True

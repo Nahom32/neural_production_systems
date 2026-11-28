@@ -13,6 +13,7 @@ from os.path import isfile, join
 from torch.utils.data import DataLoader
 
 from argument_parser import argument_parser
+from utils.device import get_device
 from dataset import LoadDataset
 from EncoderDecoder import Model
 from model_components import GruState
@@ -72,7 +73,7 @@ def setup_model(args, model_dir):
 
     shape_offset = {}
 
-    model.load_state_dict(torch.load(args.path_to_load_model.strip()), shape_offset)
+    model.load_state_dict(torch.load(args.path_to_load_model.strip(), map_location=args.device), shape_offset)
     return model
 
     #model = torch.load(args.path_to_load_model.strip())
@@ -218,7 +219,7 @@ def main_one_model():
     args.n_past = 15
     args.n_future = 35
     args.n_trajectories = 4
-    args.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    args.device = get_device()
     # logbook = LogBook(config=args)
 
     print(args)
@@ -283,7 +284,7 @@ def plot_for_multiple_models(models_list, labels_list, data_loader, something, a
         args.n_past = 10
         args.n_future = 35
         args.n_trajectories = 4
-        args.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        args.device = get_device()
 
     cpal = sns.color_palette(n_colors=len(models_list))
     # Get outputs and bces
@@ -330,7 +331,7 @@ def plot_for_multiple_models(models_list, labels_list, data_loader, something, a
         args.rule_selection = 'argmax'
         #args.num_rules = 15
         #args.rule_time_steps = 1
-        args.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        args.device = get_device()
         #import ipdb
         #ipdb.set_trace()
         model = setup_model(args=args, model_dir=model_)

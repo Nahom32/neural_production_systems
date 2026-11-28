@@ -8,6 +8,7 @@ import numpy as np
 import os
 from EncoderDecoder import MNISTModel
 from argument_parser import argument_parser
+from utils.device import get_device
 from crl.dataset import get_dataloaders as crl_dataloaders
 from logbook.logbook import LogBook
 from utils.util import make_dir
@@ -34,8 +35,8 @@ def main(train_loop, test_loop):
         logbook.write_message_logs(message=f"Saving args to {args.folder_log}/model/args")
         torch.save({"args": vars(args)}, f"{args.folder_log}/model/args")
 
-    use_cuda = torch.cuda.is_available()
-    args.device = torch.device("cuda" if use_cuda else "cpu")
+    args.device = get_device(args.device)
+    print("Using device:", args.device)
     model = setup_model(args=args, logbook=logbook)
     if args.num_rules > 0:
         model.rule_network.share_key_value = args.share_key_value
@@ -106,7 +107,7 @@ def setup_model(args, logbook):
         shape_offset = {}
         for path_to_load_model in args.path_to_load_model.split(","):
             logbook.write_message_logs(message=f"Loading model from {path_to_load_model}")
-            _, shape_offset = model.load_state_dict(torch.load(path_to_load_model.strip()),
+            _, shape_offset = model.load_state_dict(torch.load(path_to_load_model.strip(), map_location=args.device),
                                                     shape_offset)
 
         if not args.should_resume:

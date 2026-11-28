@@ -77,7 +77,7 @@ def setup_model(args, model_dir):
 
     shape_offset = {}
 
-    model.load_state_dict(torch.load(args.path_to_load_model.strip()), shape_offset)
+    model.load_state_dict(torch.load(args.path_to_load_model.strip(), map_location=args.device), shape_offset)
     return model
 
     #model = torch.load(args.path_to_load_model.strip())

@@ -10,6 +10,7 @@ import torch
 from EncoderDecoderRGB import Model
 from model_components import GruState
 from argument_parser import argument_parser
+from utils.device import get_device
 from dataset import get_dataloaders, get_rgb_dataloaders
 from logbook.logbook import LogBook
 from utils.util import set_seed, make_dir
@@ -218,8 +219,8 @@ def main():
         logbook.write_message_logs(message=f"Saving args to {args.folder_log}/model/args")
         torch.save({"args": vars(args)}, f"{args.folder_log}/model/args")
 
-    use_cuda = torch.cuda.is_available()
-    args.device = torch.device("cuda" if use_cuda else "cpu")
+    args.device = get_device(args.device)
+    print("Using device:", args.device)
     model = setup_model(args=args, logbook=logbook)
 
     optimizer = torch.optim.Adam(model.parameters(), lr=args.lr)
@@ -276,7 +277,7 @@ def setup_model(args, logbook):
         shape_offset = {}
         for path_to_load_model in args.path_to_load_model.split(","):
             logbook.write_message_logs(message=f"Loading model from {path_to_load_model}")
-            _, shape_offset = model.load_state_dict(torch.load(path_to_load_model.strip()),
+            _, shape_offset = model.load_state_dict(torch.load(path_to_load_model.strip(), map_location=args.device),
                                                  shape_offset)
 
 
