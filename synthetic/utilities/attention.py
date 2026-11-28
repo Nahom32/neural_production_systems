@@ -225,7 +225,7 @@ class MultiHeadAttention(nn.Module):
         #output = gate * output + (1 - gate) * residual
 
         if self.residual:
-            output = gate * F.tanh(output)
+            output = gate * torch.tanh(output)
         else:
             #output = self.ln(output)
             pass
@@ -294,14 +294,14 @@ class MultiHeadAttention(nn.Module):
         #output = gate * output + (1 - gate) * residual
 
         if self.residual:
-            output = gate * F.tanh(output)
+            output = gate * torch.tanh(output)
         else:
             #output = self.ln(output)
             pass
 
         '''
         if self.residual:
-            output = (1-gate) * residual + gate * F.tanh(output)
+            output = (1-gate) * residual + gate * torch.tanh(output)
         else:
             #output = self.ln(output)
             pass
