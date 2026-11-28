@@ -36,7 +36,6 @@ from torchvision import datasets, transforms
 from torch.autograd import Variable
 import matplotlib.pyplot as plt
 import numpy as np
-import torchsample
 from image_transforms import *
 
 ######################################################################

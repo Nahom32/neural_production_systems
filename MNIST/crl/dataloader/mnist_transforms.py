@@ -8,7 +8,6 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pprint
 from torchvision import datasets, transforms
-import torchsample
 from tqdm import tqdm
 
 from .base_dataloader import DataLoader
