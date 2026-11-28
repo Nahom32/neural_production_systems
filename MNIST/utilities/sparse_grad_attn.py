@@ -5,7 +5,6 @@ but performs masking to determine where to block gradients.
 
 import numpy
 import torch
-from torch.autograd import Variable
 
 from .sparse_attn import Sparse_attention
 
@@ -52,7 +51,7 @@ if __name__ == "__main__":
                                        [0.5, 0.4, 0.1, 0.0, 0.0]]]))
     x = x.reshape((2, 5))
 
-    x = Variable(x, requires_grad=True)
+    x = x.detach().requires_grad_()
 
     print(x)
     print('output', sga(x))
@@ -61,7 +60,7 @@ if __name__ == "__main__":
 
     print('sparse grad', x.grad)
 
-    x = Variable(x.data, requires_grad=True)
+    x = x.detach().requires_grad_()
 
     (sa(x).sum()).backward()
 

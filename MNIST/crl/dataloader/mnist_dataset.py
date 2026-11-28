@@ -1,13 +1,18 @@
+from pathlib import Path
+
 import torch
 from torchvision import datasets, transforms
 
 from .base_dataloader import DataLoader
 
+# MNIST is downloaded to <repo>/data, whichever directory a script is run from.
+DEFAULT_ROOT = str(Path(__file__).resolve().parents[3] / "data")
+
 class MNIST(DataLoader):
     def __init__(self, args):
         super(MNIST, self).__init__()
         self.train_loader = torch.utils.data.DataLoader(
-            datasets.MNIST('../data/mnist', train=True, download=True,
+            datasets.MNIST(DEFAULT_ROOT, train=True, download=True,
                            transform=transforms.Compose([
                                transforms.ToTensor(),
                                transforms.Normalize((0.1307,), (0.3081,))
@@ -28,7 +33,7 @@ class MNIST(DataLoader):
     def change_mt(self):
         pass
 
-def load_mnist_datasets(root, normalize=True, extrap=False):
+def load_mnist_datasets(root=DEFAULT_ROOT, normalize=True, extrap=False):
 
     if normalize:
         train_dataset = datasets.MNIST(root, train=True, download=True,

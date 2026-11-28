@@ -4,6 +4,7 @@ import numpy as np
 from data import ArithmeticData, ArithmeticDataSpec
 from torch.utils.data import DataLoader
 from model import ArithmeticModel
+from device import DEVICE_CHOICES, default_num_workers, get_device
 import torch.nn as nn
 from tqdm import tqdm
 #from utilities.rule_stats import get_stats
@@ -46,7 +47,11 @@ parser.add_argument('--bptt', type=int, default=100,
 parser.add_argument('--dropout', type=float, default=0.5,
                     help='dropout applied to layers (0 = no dropout)')
 parser.add_argument('--cuda', action='store_true',
-                    help='use CUDA')
+                    help='no effect; kept so older commands still work (use --device)')
+parser.add_argument('--device', type=str, default='auto', choices=DEVICE_CHOICES,
+                    help='device to run on; auto picks cuda, then mps, then cpu')
+parser.add_argument('--num_workers', type=int, default=None,
+                    help='DataLoader worker processes (default: 4 on Linux, 0 on macOS/Windows)')
 parser.add_argument('--noise', action='store_true', default=False,
                     help='use CUDA')
 parser.add_argument('--tied', default=False, action='store_true',
@@ -117,6 +122,8 @@ parser.add_argument('--use_entropy', type = str2bool, default = True)
 parser.add_argument('--use_biases', type = str2bool, default = True)
 parser.add_argument('--generalize', type = str2bool, default = False)
 args = parser.parse_args()
+if args.num_workers is None:
+    args.num_workers = default_num_workers()
 
 
 def set_seed(seed):
@@ -124,8 +131,7 @@ def set_seed(seed):
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
-    if args.cuda:
-        torch.cuda.manual_seed_all(seed)
+    torch.cuda.manual_seed_all(seed)
     os.environ['PYTHONHASHSEED'] = str(seed)
     torch.backends.cudnn.deterministic = True
 
@@ -140,12 +146,13 @@ else:
 val_dataset = ArithmeticData(2000, 20)
 
 train_dataloader = DataLoader(train_dataset, batch_size=args.batch_size,
-                        shuffle=True, num_workers=4)
+                        shuffle=True, num_workers=args.num_workers)
 
 val_dataloader = DataLoader(val_dataset, batch_size = args.batch_size,
-				shuffle = True, num_workers = 4)
+				shuffle = True, num_workers = args.num_workers)
 
-device = torch.device('cuda') if torch.cuda.is_available() else torch.device('cpu')
+device = get_device(args.device)
+print('Using device:', device)
 
 model = ArithmeticModel(args, 10).to(device)
 

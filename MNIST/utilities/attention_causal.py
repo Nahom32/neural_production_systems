@@ -70,7 +70,7 @@ class ScaledDotProductAttention(nn.Module):
             att_clone = attn.clone().detach()
             #import ipdb;
             #ipdb.set_trace()
-            attn_mask = (torch.nn.functional.sigmoid((self.softmax(att_clone)*mask))).unsqueeze(-1)
+            attn_mask = (torch.sigmoid((self.softmax(att_clone)*mask))).unsqueeze(-1)
             attn_mask = torch.clamp(attn_mask, 0.1, 0.9)
             new_gamma = torch.cat([attn_mask,1-attn_mask],-1) #(heads*batch,k,k,2)
             causal_mask =  torch.nn.functional.gumbel_softmax(new_gamma, tau=tau, hard=True).select(3,0)#*bottomk_mask

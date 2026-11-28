@@ -54,8 +54,8 @@ class ArithmeticModel(nn.Module):
 
 
     def forward(self, x_prev, x_cur, operation):
-        x_prev  = self.encoder(torch.cat([x_prev, torch.zeros([x_prev.shape[0], 1]).cuda()], dim=1))
-        x_cur  = self.encoder(torch.cat([x_cur, torch.ones([x_cur.shape[0], 1]).cuda()], dim=1))
+        x_prev  = self.encoder(torch.cat([x_prev, torch.zeros([x_prev.shape[0], 1], device=x_prev.device)], dim=1))
+        x_cur  = self.encoder(torch.cat([x_cur, torch.ones([x_cur.shape[0], 1], device=x_cur.device)], dim=1))
         operation_rep = self.encoder_operation(operation)
         #import ipdb
         #ipdb.set_trace() 

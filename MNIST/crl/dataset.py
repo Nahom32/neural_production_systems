@@ -1,5 +1,7 @@
 from torch.utils.data import DataLoader, TensorDataset
 
+from utils.device import default_num_workers
+
 from .dataloader.mnist_dataset import load_mnist_datasets
 from .dataloader.mnist_transforms import shrink_mnist_dataset, cuda_mnist_dataset, \
     TransformationCombinationDataLoader, BasicTransformDataset, TrainTransformDataset, ColorTransformDataset
@@ -40,8 +42,10 @@ def batchify(batch):
         transform_vector.append(b[2])
     return torch.stack(images, dim = 0), transforms, torch.stack(transform_vector, dim = 0)
 
-def get_dataloaders(num_transforms = 4, transform_length = 3, batch_size = 50, color = True, shuffle = True):
-    mnist_orig = load_mnist_datasets('../data', normalize=False)
+def get_dataloaders(num_transforms = 4, transform_length = 3, batch_size = 50, color = True, shuffle = True, num_workers = None):
+    if num_workers is None:
+        num_workers = default_num_workers()
+    mnist_orig = load_mnist_datasets(normalize=False)
     train_data = mnist_orig['train']
     val_data = mnist_orig['val']
     test_data = mnist_orig['test']
@@ -60,9 +64,9 @@ def get_dataloaders(num_transforms = 4, transform_length = 3, batch_size = 50, c
         test_dataset = BasicTransformDataset(test_data[0], test_data[1], num_transforms = num_transforms, transform_length = transform_length, gen = True, state = "Val")
 
     
-    train_dataloader = torch.utils.data.DataLoader(train_dataset, batch_size = batch_size, shuffle = shuffle, num_workers = 4, collate_fn = batchify)
-    val_dataloader = torch.utils.data.DataLoader(val_dataset, batch_size = batch_size, shuffle = shuffle, num_workers = 4, collate_fn = batchify)
-    test_dataloader = torch.utils.data.DataLoader(test_dataset, batch_size = batch_size, shuffle = shuffle, num_workers = 4, collate_fn = batchify)
+    train_dataloader = torch.utils.data.DataLoader(train_dataset, batch_size = batch_size, shuffle = shuffle, num_workers = num_workers, collate_fn = batchify)
+    val_dataloader = torch.utils.data.DataLoader(val_dataset, batch_size = batch_size, shuffle = shuffle, num_workers = num_workers, collate_fn = batchify)
+    test_dataloader = torch.utils.data.DataLoader(test_dataset, batch_size = batch_size, shuffle = shuffle, num_workers = num_workers, collate_fn = batchify)
     
 
 

@@ -1,7 +1,11 @@
 """Wrapper over wandb api"""
 
-#import wandb
 from box import Box
+
+try:
+    import wandb
+except ImportError:  # optional: only needed when remote logging is turned on
+    wandb = None
 
 from logbook import util as log_func
 from utils.util import flatten_dict, make_dir
@@ -37,6 +41,8 @@ class LogBook():
         self.should_use_remote_logger = False
 
         if self.should_use_remote_logger:
+            if wandb is None:
+                raise ImportError("Remote logging needs wandb: pip install wandb")
             wandb.init(config=flattened_config,
                        project="ool",
                        name=self.config.id,

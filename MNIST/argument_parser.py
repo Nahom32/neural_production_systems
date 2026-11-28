@@ -1,6 +1,8 @@
 """Script to parse all the command-line arguments"""
 import argparse
 
+from utils.device import DEVICE_CHOICES
+
 
 def str2bool(v):
     """Method to map string to bool for argument parser"""
@@ -131,6 +133,10 @@ def argument_parser():
     parser.add_argument('--seed', type = int, default = 0)
     parser.add_argument('--share_key_value', type = str2bool, default = False)
     parser.add_argument('--color', type = str2bool, default = False)
+    parser.add_argument('--device', type=str, default='auto', choices=DEVICE_CHOICES,
+                        help='device to run on; auto picks cuda, then mps, then cpu')
+    parser.add_argument('--num_workers', type=int, default=None,
+                        help='DataLoader worker processes (default: 4 on Linux, 0 on macOS/Windows)')
 
     args = parser.parse_args()
 
