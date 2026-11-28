@@ -1,6 +1,7 @@
+import math
+
 import numpy as np
 import torch
-import torchsample
 import torch.nn.functional as F
 from torchvision import transforms
 from torch.autograd import Variable
@@ -55,6 +56,75 @@ def convert_image_np(inp, normalize=False):
 
 
 ######################################################
+# Affine image transforms.
+#
+# These reproduce torchsample's Rotate, Translate and Zoom (commit ea4d1b3),
+# which this code was written against, so that generated trajectories are
+# unchanged. Conventions that differ from torchvision's affine:
+#   * coordinates are (row, col); the matrix maps each output pixel, measured
+#     from the image centre (H/2 - 0.5, W/2 - 0.5), to the input location it
+#     samples from;
+#   * sample locations outside the image are clamped to the border rather than
+#     filled with zeros.
+
+def affine2d(image, matrix):
+    """Apply a 3x3 affine `matrix` to a (C, H, W) image about its centre,
+    using bilinear interpolation."""
+    _, height, width = image.size()
+    rows, cols = torch.meshgrid(torch.arange(height, dtype=torch.float32),
+                                torch.arange(width, dtype=torch.float32),
+                                indexing='ij')
+    coords = torch.stack([rows.reshape(-1), cols.reshape(-1)], dim=1)
+    centre = torch.tensor([height / 2. - 0.5, width / 2. - 0.5])
+    matrix = matrix.to(torch.float32)
+    coords = (coords - centre) @ matrix[:2, :2].t() + matrix[:2, 2] + centre
+    coords = coords.to(image.device)
+
+    # Clamp to H-2 / W-2 so the +1 neighbour is always inside the image.
+    r = coords[:, 0].clamp(0, height - 2)
+    c = coords[:, 1].clamp(0, width - 2)
+    r0, c0 = r.floor(), c.floor()
+    dr, dc = r - r0, c - c0
+    r0, c0 = r0.long(), c0.long()
+    r1, c1 = r0 + 1, c0 + 1
+
+    out = (image[:, r0, c0] * (1 - dr) * (1 - dc) +
+           image[:, r1, c0] * dr * (1 - dc) +
+           image[:, r0, c1] * (1 - dr) * dc +
+           image[:, r1, c1] * dr * dc)
+    return out.view_as(image)
+
+def rotation(deg):
+    """Rotate a (C, H, W) image by `deg` degrees about its centre."""
+    theta = math.pi / 180 * deg
+    matrix = torch.tensor([[math.cos(theta), -math.sin(theta), 0],
+                           [math.sin(theta), math.cos(theta), 0],
+                           [0, 0, 1]], dtype=torch.float32)
+    return lambda image: affine2d(image, matrix)
+
+def translation(h, v):
+    """Shift a (C, H, W) image by fractions of its size: the output at row r
+    samples input row r + h*H (so h > 0 moves content up), and likewise
+    column c samples c + v*W (v > 0 moves content left)."""
+    if not (-1 <= h <= 1 and -1 <= v <= 1):
+        raise ValueError('Translation must be between -1 and 1')
+    def transform(image):
+        matrix = torch.tensor([[1, 0, h * image.size(1)],
+                               [0, 1, v * image.size(2)],
+                               [0, 0, 1]], dtype=torch.float32)
+        return affine2d(image, matrix)
+    return transform
+
+def zoom(scale):
+    """Scale sampling coordinates about the centre by `scale`: scale > 1
+    shrinks the content, scale < 1 enlarges it."""
+    matrix = torch.tensor([[scale, 0, 0],
+                           [0, scale, 0],
+                           [0, 0, 1]], dtype=torch.float32)
+    return lambda image: affine2d(image, matrix)
+
+
+######################################################
 
 class Transform(object):
     def __init__(self, cuda):
@@ -84,14 +154,12 @@ class RandomRotate(Transform):
 
     def __call__(self):
         self.deg = np.random.uniform(self.lo, self.hi)
-        # transform = torchsample.transforms.Rotate(self.deg, cuda=self.cuda)
-        transform = torchsample.transforms.Rotate(self.deg)
+        transform = rotation(self.deg)
         return batch_compatible(transform)
 
     def invert(self):
         inverse_deg = -self.deg
-        # transform = torchsample.transforms.Rotate(inverse_deg, cuda=self.cuda)
-        transform = torchsample.transforms.Rotate(inverse_deg)
+        transform = rotation(inverse_deg)
         return batch_compatible(transform)
 
     def __eq__(self, other):
@@ -103,14 +171,12 @@ class Rotate(Transform):
         self.deg = deg
 
     def __call__(self):
-        # transform = torchsample.transforms.Rotate(self.deg, cuda=self.cuda)
-        transform = torchsample.transforms.Rotate(self.deg)
+        transform = rotation(self.deg)
         return batch_compatible(transform)
 
     def invert(self):
         inverse_deg = -self.deg
-        # transform = torchsample.transforms.Rotate(inverse_deg, cuda=self.cuda)
-        transform = torchsample.transforms.Rotate(inverse_deg)
+        transform = rotation(inverse_deg)
         return batch_compatible(transform)
 
     def __eq__(self, other):
@@ -143,14 +209,12 @@ class RandomScale(Transform):
 
     def __call__(self):
         self.scale = np.random.rand()*(self.hi-self.lo)+self.lo
-        # transform = torchsample.transforms.Zoom(self.scale, cuda=self.cuda)
-        transform = torchsample.transforms.Zoom(self.scale)
+        transform = zoom(self.scale)
         return batch_compatible(transform)
 
     def invert(self):
         inverse_scale = 1.0/self.scale
-        # transform = torchsample.transforms.Zoom(inverse_scale, cuda=self.cuda)
-        transform = torchsample.transforms.Zoom(inverse_scale)
+        transform = zoom(inverse_scale)
         return batch_compatible(transform)
 
     def __eq__(self, other):
@@ -162,14 +226,12 @@ class Scale(Transform):
         self.scale = scale
 
     def __call__(self):
-        # transform = torchsample.transforms.Zoom(self.scale, cuda=self.cuda)
-        transform = torchsample.transforms.Zoom(self.scale)
+        transform = zoom(self.scale)
         return batch_compatible(transform)
 
     def invert(self):
         inverse_scale = 1.0/self.scale
-        # transform = torchsample.transforms.Zoom(inverse_scale, cuda=self.cuda)
-        transform = torchsample.transforms.Zoom(inverse_scale)
+        transform = zoom(inverse_scale)
         return batch_compatible(transform)
 
     def __eq__(self, other):
@@ -202,15 +264,13 @@ class RandomTranslate(Transform):
     def __call__(self):
         self.h = np.random.uniform(-self.hrange, self.hrange)
         self.v = np.random.uniform(-self.vrange, self.vrange)
-        # transform = torchsample.transforms.Translate((self.h, self.v), cuda=self.cuda)
-        transform = torchsample.transforms.Translate((self.h, self.v))
+        transform = translation(self.h, self.v)
         return batch_compatible(transform)
 
     def invert(self):
         inverse_h = -self.h
         inverse_v = -self.v
-        # transform = torchsample.transforms.Translate((inverse_h, inverse_v), cuda=self.cuda)
-        transform = torchsample.transforms.Translate((inverse_h, inverse_v))
+        transform = translation(inverse_h, inverse_v)
         return batch_compatible(transform)
 
     def __eq__(self, other):
@@ -223,15 +283,13 @@ class Translate(Transform):
         self.v = v
 
     def __call__(self):
-        # transform = torchsample.transforms.Translate((self.h, self.v), cuda=self.cuda)
-        transform = torchsample.transforms.Translate((self.h, self.v))
+        transform = translation(self.h, self.v)
         return batch_compatible(transform)
 
     def invert(self):
         inverse_h = -self.h
         inverse_v = -self.v
-        # transform = torchsample.transforms.Translate((inverse_h, inverse_v), cuda=self.cuda)
-        transform = torchsample.transforms.Translate((inverse_h, inverse_v))
+        transform = translation(inverse_h, inverse_v)
         return batch_compatible(transform)
 
     def __eq__(self, other):
