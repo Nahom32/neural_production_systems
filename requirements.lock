@@ -13,21 +13,10 @@ cuda-toolkit==12.8.1
     # via torch
 cycler==0.12.1
     # via matplotlib
-einops==0.8.2
-    # via
-    #   slot-attention
-    #   torch-einops-utils
-    #   vector-quantize-pytorch
-einx==0.4.3
-    # via
-    #   slot-attention
-    #   vector-quantize-pytorch
 filelock==4.3.2
     # via torch
 fonttools==4.69.1
     # via matplotlib
-frozendict==2.5.1
-    # via einx
 fsspec==2026.9.0
     # via torch
 h5py==3.16.0
@@ -38,8 +27,6 @@ jinja2==3.1.6
     # via torch
 kiwisolver==1.5.1
     # via matplotlib
-loguru==0.8.0
-    # via vector-quantize-pytorch
 markupsafe==3.0.4
     # via jinja2
 matplotlib==3.11.2
@@ -54,7 +41,6 @@ numpy==2.4.6
     # via
     #   -r requirements.txt
     #   contourpy
-    #   einx
     #   h5py
     #   matplotlib
     #   opencv-python-headless
@@ -130,21 +116,12 @@ seaborn==0.13.2
     # via -r requirements.txt
 setuptools==81.0.0
     # via torch
-slot-attention==1.5.2
-    # via -r requirements.txt
 sympy==1.14.0
-    # via
-    #   einx
-    #   torch
+    # via torch
 torch==2.11.0+cu128
     # via
     #   -r requirements.txt
-    #   slot-attention
-    #   torch-einops-utils
     #   torchvision
-    #   vector-quantize-pytorch
-torch-einops-utils==0.2.10
-    # via vector-quantize-pytorch
 torchvision==0.26.0+cu128
     # via -r requirements.txt
 tqdm==4.70.1
@@ -155,5 +132,3 @@ typing-extensions==4.16.0
     # via torch
 tzdata==2026.6
     # via python-dateutil
-vector-quantize-pytorch==1.34.1
-    # via slot-attention

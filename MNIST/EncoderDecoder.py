@@ -4,7 +4,7 @@ from collections import namedtuple
 import torch
 from torch import nn
 from operator import add
-from slot_attention import SlotAttention
+from utilities.slot_attention_lucidrains import SlotAttention
 from RuleNetwork import RuleNetwork
 
 #from model_components import GruBlock, LstmBlock, LayerNorm, UnFlatten, Flatten, Interpolate
