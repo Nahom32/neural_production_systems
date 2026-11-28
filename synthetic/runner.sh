@@ -22,7 +22,7 @@ comm=False
 algo=lstm
 n_layers=1
 n_templates=2
-mkdir $dir_name
+mkdir -p "$dir_name"
 
 
 python main.py --use_rules --comm $comm --grad no --transformer yes --application_option $application_option --seed $seed \
