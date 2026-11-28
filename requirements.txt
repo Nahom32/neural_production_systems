@@ -14,7 +14,10 @@ python-box>=7
 
 # Visualization scripts (cool_stuff.py, vis_mnist.py, cam_ready.py)
 seaborn>=0.13
-opencv-python-headless>=4.9   # headless build: no GUI system libraries needed on servers
+# OpenCV 5 putText only draws on uint8 images; these scripts draw on float arrays.
+# Headless build: no GUI system libraries needed on servers. cool_stuff.py opens a
+# window with cv2.imshow, which needs the GUI build (opencv-python) instead.
+opencv-python-headless>=4.9,<5
 
 # Tests
 pytest>=8

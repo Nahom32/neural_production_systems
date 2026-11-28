@@ -86,7 +86,7 @@ nvidia-nvshmem-cu12==3.4.5
     # via torch
 nvidia-nvtx-cu12==12.8.90
     # via cuda-toolkit
-opencv-python-headless==5.1.0.95
+opencv-python-headless==4.14.0.94
     # via -r requirements.txt
 packaging==26.4
     # via
