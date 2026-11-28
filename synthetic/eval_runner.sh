@@ -22,7 +22,7 @@ use_biases=False
 dir_name=$num_rules-$rule_emb_dim-$hidden_dim-$seed-False
 
 
-python eval.py --use_rules --comm $comm --grad no --transformer yes --application_option $application_option --seed $seed \
+python "$(dirname "$0")/eval.py" --use_rules --comm $comm --grad no --transformer yes --application_option $application_option --seed $seed \
     --use_attention --alternate_training no --split $split --n_templates $n_templates\
     --algo $algo --use_entropy $use_entropy \
     --save_dir $dir_name \

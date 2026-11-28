@@ -25,7 +25,7 @@ n_templates=2
 mkdir -p "$dir_name"
 
 
-python main.py --use_rules --comm $comm --grad no --transformer yes --application_option $application_option --seed $seed \
+python "$(dirname "$0")/main.py" --use_rules --comm $comm --grad no --transformer yes --application_option $application_option --seed $seed \
     --use_attention --alternate_training no  --n_templates $n_templates\
     --algo $algo --use_entropy $use_entropy \
     --save_dir $dir_name \
