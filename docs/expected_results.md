@@ -42,3 +42,23 @@ Reference: `best_eval_mse ≈ 0.0005`.
 | (3) | 0.0006 |
 
 **Pass range:** about 0.0004–0.0006.
+
+## Arithmetic task: evaluation across sequence lengths
+
+Run from `synthetic/` after training with the same arguments (it loads the saved model):
+
+```
+sh eval_runner.sh 3 32 64 3
+```
+
+Reference output:
+
+| Sequence length | MSE |
+|---|---|
+| 10 | 0.0003 |
+| 20 | 0.0005 |
+| 30 | 0.0008 |
+| 40 | 0.0014 |
+| 50 | 0.0018 |
+
+**Pass:** MSE values close to these, increasing with sequence length.
