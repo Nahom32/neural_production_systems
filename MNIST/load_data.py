@@ -14,7 +14,6 @@ from torch import nn, Tensor
 from .utils import Device
 from .block_wrapper import BlockWrapper
 from .init import lstm_bias, Initializer
-import ipdb
 
 class LoadDataset(Dataset):
 	def __init__(self, mode, length=51, directory='/Volumes/Fred/Data'):
@@ -204,7 +203,6 @@ class LstmBlock(RnnBlock[LstmState]):
             mask: Optional[Tensor] = None
     ) -> Tuple[Tensor, LstmState]:
         in_shape = x.shape
-        ipdb.set_trace()
         if in_shape == hidden.h.shape:
             out, (h, c) = self.lstm(x.unsqueeze(0), _apply_mask(mask, hidden.h, hidden.c))
             return out.squeeze(0), LstmState(h, c)
