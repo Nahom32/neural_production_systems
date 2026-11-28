@@ -13,7 +13,7 @@
 #
 # Fetches logs and summaries only: model checkpoints are skipped unless WITH_MODELS=1.
 # Safe to run while verify.sh is still going; it then shows progress instead.
-set -eu
+set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 POD_ENV=${POD_ENV:-$ROOT/.pod.env}
