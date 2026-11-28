@@ -23,7 +23,7 @@ def batch_compatible(transform):
 
             transformed = list(map(transform, data))
 
-            if isinstance(transformed[0], torch.Tensor) or isinstance(transformed[0], torch.cuda.FloatTensor):
+            if isinstance(transformed[0], torch.Tensor):
                 return torch.stack(transformed)
             elif isinstance(transformed[0], np.ndarray):
                 return transformed
