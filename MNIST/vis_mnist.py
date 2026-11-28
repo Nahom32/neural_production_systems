@@ -14,6 +14,7 @@ from os.path import isfile, join
 from torch.utils.data import DataLoader
 
 from argument_parser import argument_parser
+from utils.device import get_device
 from dataset import LoadDataset
 from EncoderDecoder import Model, MNISTModel
 from model_components import GruState
@@ -164,10 +165,10 @@ def get_model_output_and_bce(model, data_loader, args, observation_images = None
         	#print(len(data[1][0]))
         	rule_to_transform = rule_transform_stats(rule_selections, data[1], rule_to_transform, args)
         else:
-            rule_operation_to_mask = {'translate_up': torch.tensor([0., 0, 1., 0.]).cuda(),
-                                        'translate_down': torch.tensor([0., 0., 0., 1.]).cuda(),
-                                        'rotate_right': torch.tensor([1., 0., 0., 0.]).cuda(),
-                                        'rotate_left':torch.tensor([0., 1., 0., 0.]).cuda()}
+            rule_operation_to_mask = {'translate_up': torch.tensor([0., 0, 1., 0.]).to(args.device),
+                                        'translate_down': torch.tensor([0., 0., 0., 1.]).to(args.device),
+                                        'rotate_right': torch.tensor([1., 0., 0., 0.]).to(args.device),
+                                        'rotate_left':torch.tensor([0., 1., 0., 0.]).to(args.device)}
     # Make targets
     
     index_to_name = []
@@ -199,10 +200,10 @@ def get_model_output_and_bce(model, data_loader, args, observation_images = None
         show_images.append(whitegrid)
         text_images = []
         print(rule_operation_to_mask)
-        operation_to_one_hot = {0: torch.tensor([1.,0., 0., 0.]).cuda(),
-                                    1: torch.tensor([0.,1., 0., 0.]).cuda(),
-                                    2: torch.tensor([0.,0., 1., 0.]).cuda(),
-                                    3: torch.tensor([0.,0., 0., 1.]).cuda()
+        operation_to_one_hot = {0: torch.tensor([1.,0., 0., 0.]).to(args.device),
+                                    1: torch.tensor([0.,1., 0., 0.]).to(args.device),
+                                    2: torch.tensor([0.,0., 1., 0.]).to(args.device),
+                                    3: torch.tensor([0.,0., 0., 1.]).to(args.device)
                                     }
         
         operation_to_name = {0:"rotate_right", 3: "rotate_left", 2:"translate_up",1:"translate_down"}
@@ -312,7 +313,7 @@ def main_one_model():
     args.n_past = 15
     args.n_future = 35
     args.n_trajectories = 4
-    args.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    args.device = get_device()
     # logbook = LogBook(config=args)
 
     print(args)
@@ -369,7 +370,7 @@ def plot_for_multiple_models(model_dir, data_loader, args=None, observation_imag
         bargs=bootstrap(model_dir)
         args = Namespace(**bargs)
 
-        args.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        args.device = get_device()
         #import ipdb
         #ipdb.set_trace()
         model = setup_model(args=args, model_dir=model_dir)

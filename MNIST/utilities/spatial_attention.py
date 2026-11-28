@@ -189,10 +189,12 @@ class SlotAttention(nn.Module):
 
 
 if __name__ == '__main__':
-    sa = SlotAttention(5, 64, num_pixels = 128, extra_objective = True).cuda()
+    from utils.device import get_device
+    device = get_device()
+    sa = SlotAttention(5, 64, num_pixels = 128, extra_objective = True).to(device)
 
-    x = torch.rand(2, 128, 64).cuda()
+    x = torch.rand(2, 128, 64).to(device)
 
-    positional_embeddings = torch.rand(2, 128, 64).cuda()
+    positional_embeddings = torch.rand(2, 128, 64).to(device)
     out = sa(x, positional_embeddings = positional_embeddings)
 

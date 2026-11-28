@@ -830,15 +830,17 @@ class RuleNetwork(nn.Module):
 		self.biases = np.zeros((num_rules, num_variables))
 
 if __name__ == '__main__':
-	model = RuleNetwork(6, 4).cuda()
+	from utils.device import get_device
+	device = get_device()
+	model = RuleNetwork(6, 4).to(device)
 
 
-	hiddens = torch.randn(3, 4, 6, requires_grad = True).cuda()
+	hiddens = torch.randn(3, 4, 6, requires_grad = True).to(device)
 	new_hiddens = model(hiddens)
 
 
 	hiddens.retain_grad()
-	new_hiddens.backward(torch.ones(hiddens.size()).cuda())
+	new_hiddens.backward(torch.ones(hiddens.size()).to(device))
 
 	#print(model.rule_embeddings.grad)
 	#print(model.query_layer.w.grad)
