@@ -47,7 +47,7 @@ def main(train_loop, test_loop):
 
     args.directory = '.'
 
-    train_loader, test_loader, transfer_loader = crl_dataloaders(num_transforms = args.num_transforms, transform_length = args.transform_length,  batch_size = args.batch_size, color = args.color)
+    train_loader, test_loader, transfer_loader = crl_dataloaders(num_transforms = args.num_transforms, transform_length = args.transform_length,  batch_size = args.batch_size, color = args.color, num_workers = args.num_workers)
 
     train_batch_idx = 0
 

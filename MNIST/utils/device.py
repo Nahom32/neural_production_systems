@@ -1,3 +1,5 @@
+import multiprocessing
+
 from torch import nn, Tensor, torch
 from typing import List, Union
 from numpy import ndarray
@@ -24,6 +26,17 @@ def get_device(name: str = "auto") -> torch.device:
     elif name == "mps" and not mps_ok:
         raise RuntimeError("--device mps was requested but MPS is not available")
     return torch.device(name)
+
+
+def default_num_workers(requested: int = 4) -> int:
+    """Number of DataLoader worker processes to use by default.
+
+    Workers are only used where Python starts subprocesses with fork (Linux).
+    With spawn (macOS, Windows) each worker re-imports the main script and must
+    pickle the dataset, which these training scripts don't support, so data is
+    loaded in the main process instead.
+    """
+    return requested if multiprocessing.get_start_method() == "fork" else 0
 
 
 class Device:

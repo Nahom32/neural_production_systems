@@ -4,7 +4,7 @@ import numpy as np
 from data import ArithmeticData
 from torch.utils.data import DataLoader
 from model import ArithmeticModel
-from device import DEVICE_CHOICES, get_device
+from device import DEVICE_CHOICES, default_num_workers, get_device
 import torch.nn as nn
 from tqdm import tqdm
 from utilities.rule_stats import get_stats
@@ -50,6 +50,8 @@ parser.add_argument('--cuda', action='store_true',
                     help='no effect; kept so older commands still work (use --device)')
 parser.add_argument('--device', type=str, default='auto', choices=DEVICE_CHOICES,
                     help='device to run on; auto picks cuda, then mps, then cpu')
+parser.add_argument('--num_workers', type=int, default=None,
+                    help='DataLoader worker processes (default: 4 on Linux, 0 on macOS/Windows)')
 parser.add_argument('--noise', action='store_true', default=False,
                     help='use CUDA')
 parser.add_argument('--tied', default=False, action='store_true',
@@ -121,6 +123,8 @@ parser.add_argument('--use_biases', type = str2bool, default = True)
 parser.add_argument('--timesteps', type = int, default = 20)
 
 args = parser.parse_args()
+if args.num_workers is None:
+    args.num_workers = default_num_workers()
 
 
 def set_seed(seed):
@@ -392,7 +396,7 @@ for d in dirs:
 
 
 		val_dataloader = DataLoader(val_dataset, batch_size = args.batch_size,
-				shuffle = True, num_workers = 4)
+				shuffle = True, num_workers = args.num_workers)
 
 		device = get_device(args.device)
 
